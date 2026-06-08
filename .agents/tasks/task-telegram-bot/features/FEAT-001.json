@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create the complete modular Telegram bot project with all source files: config.py, database.py, states.py, keyboards.py, handlers/__init__.py, handlers/user.py, handlers/admin.py, main.py, and requirements.txt. The bot is a professional freelance service bot using Aiogram 3.x with FSM, SQLite (aiosqlite), Markdown V2 formatting, and professional UX with emojis.",
+  "status": "in_progress",
+  "steps": [
+    "Create config.py with BOT_TOKEN placeholder, ADMIN_IDS list, and any needed settings constants",
+    "Create database.py with aiosqlite async functions: init_db() to create 'users' and 'orders' tables, add_user(), get_user(), create_order(), get_orders_by_user(), get_order_by_id(), update_order_status(), update_order_price(), get_pending_orders(), get_active_orders(), mark_order_completed()",
+    "Create states.py with FSM state classes: OrderState (for client order flow - brief, deadline, phone, confirm), AdminPriceState (for admin setting price), AdminDeliverState (for admin delivering finished work), AdminPaymentState (for admin confirming payment)",
+    "Create keyboards.py with all Reply and Inline keyboards: main_menu_kb(), services_inline_kb(), confirm_order_kb(), admin_order_actions_kb(), admin_panel_kb(), contact_request_kb(), cancel_kb(). All buttons with professional emojis.",
+    "Create handlers/__init__.py that imports and exposes the user_router and admin_router",
+    "Create handlers/user.py with Router handling: /start command with professional greeting, service selection with inline buttons, FSM order flow (brief -> deadline -> phone -> confirmation), 'My Orders' section showing order list with statuses, 'Contact/Portfolio' section",
+    "Create handlers/admin.py with Router handling: /admin command with admin panel, new order notification with price/reject buttons, price setting flow, payment confirmation, delivery flow (admin uploads file -> bot sends to client with congratulations), order status management",
+    "Create main.py that initializes Bot, Dispatcher, MemoryStorage, registers routers from handlers, calls init_db() on startup, and starts polling",
+    "Create requirements.txt listing: aiogram>=3.0, aiosqlite>=0.19.0",
+    "Verify all .py files are syntactically valid Python using ast.parse"
+  ],
+  "acceptance_criteria": [
+    "All 8 Python files and 1 requirements.txt file exist in /projects/sandbox/Instagram-uchun/",
+    "handlers/ directory exists with __init__.py, user.py, admin.py",
+    "All Python files parse without syntax errors (ast.parse succeeds)",
+    "config.py defines BOT_TOKEN and ADMIN_IDS",
+    "database.py uses aiosqlite with async functions for users and orders tables",
+    "states.py defines FSM state groups for order flow and admin operations",
+    "keyboards.py provides both Reply and Inline keyboards with emojis",
+    "handlers/user.py implements full client flow with FSM",
+    "handlers/admin.py implements full admin panel with order management",
+    "main.py ties everything together with Bot, Dispatcher, and polling",
+    "All messages use Markdown V2 formatting with professional emojis and visual separators"
+  ],
+  "verification": [
+    "python3 -c \"import ast; import pathlib; [ast.parse(f.read_text()) for f in pathlib.Path('/projects/sandbox/Instagram-uchun').rglob('*.py')]\" succeeds with no errors"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
