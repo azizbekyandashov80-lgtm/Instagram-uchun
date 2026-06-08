@@ -58,9 +58,11 @@ def confirm_order_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
-def admin_order_actions_kb(order_id: int) -> InlineKeyboardMarkup:
-    buttons = [
-        [
+def admin_order_actions_kb(order_id: int, status: str = "new") -> InlineKeyboardMarkup:
+    buttons = []
+
+    if status == "new":
+        buttons.append([
             InlineKeyboardButton(
                 text="\U0001f4b0 Narx belgilash",
                 callback_data=f"admin_price_{order_id}",
@@ -69,20 +71,26 @@ def admin_order_actions_kb(order_id: int) -> InlineKeyboardMarkup:
                 text="\u274c Rad etish",
                 callback_data=f"admin_reject_{order_id}",
             ),
-        ],
-        [
+        ])
+    elif status == "pending_payment":
+        buttons.append([
             InlineKeyboardButton(
                 text="\u2705 To'lovni tasdiqlash",
                 callback_data=f"admin_paid_{order_id}",
             ),
-        ],
-        [
+            InlineKeyboardButton(
+                text="\u274c Rad etish",
+                callback_data=f"admin_reject_{order_id}",
+            ),
+        ])
+    elif status == "in_progress":
+        buttons.append([
             InlineKeyboardButton(
                 text="\U0001f4e4 Fayl yuborish",
                 callback_data=f"admin_deliver_{order_id}",
             ),
-        ],
-    ]
+        ])
+
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 

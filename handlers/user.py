@@ -1,3 +1,5 @@
+import logging
+
 from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import CommandStart
@@ -14,27 +16,9 @@ from keyboards import (
 )
 from database import add_user, create_order, get_orders_by_user
 from config import STATUS_LABELS
+from utils import escape_md, SERVICE_NAMES
 
 user_router = Router()
-
-
-def escape_md(text: str) -> str:
-    """Escape special characters for MarkdownV2."""
-    special_chars = r"_*[]()~`>#+-=|{}.!"
-    result = ""
-    for char in text:
-        if char in special_chars:
-            result += "\\" + char
-        else:
-            result += char
-    return result
-
-
-SERVICE_NAMES = {
-    "service_presentation": "\U0001f4ca Taqdimot yaratish",
-    "service_video": "\U0001f3ac Video montaj",
-    "service_deadline": "\U0001f4dd Dedlayn/Topshiriq",
-}
 
 
 @user_router.message(CommandStart())
@@ -107,7 +91,7 @@ async def cancel_order_brief(message: Message, state: FSMContext):
     )
 
 
-@user_router.message(OrderState.waiting_brief)
+@user_router.message(OrderState.waiting_brief, F.text)
 async def process_brief(message: Message, state: FSMContext):
     await state.update_data(brief=message.text)
     await state.set_state(OrderState.waiting_deadline)
@@ -123,6 +107,14 @@ async def process_brief(message: Message, state: FSMContext):
     await message.answer(text, parse_mode=ParseMode.MARKDOWN_V2, reply_markup=cancel_kb())
 
 
+@user_router.message(OrderState.waiting_brief)
+async def process_brief_invalid(message: Message):
+    await message.answer(
+        "\u26a0\ufe0f *Iltimos, matn yuboring\\!*",
+        parse_mode=ParseMode.MARKDOWN_V2,
+    )
+
+
 @user_router.message(OrderState.waiting_deadline, F.text == "\u274c Bekor qilish")
 async def cancel_order_deadline(message: Message, state: FSMContext):
     await state.clear()
@@ -133,7 +125,7 @@ async def cancel_order_deadline(message: Message, state: FSMContext):
     )
 
 
-@user_router.message(OrderState.waiting_deadline)
+@user_router.message(OrderState.waiting_deadline, F.text)
 async def process_deadline(message: Message, state: FSMContext):
     await state.update_data(deadline=message.text)
     await state.set_state(OrderState.waiting_phone)
@@ -147,6 +139,14 @@ async def process_deadline(message: Message, state: FSMContext):
         "raqamingizni yuboring\\."
     )
     await message.answer(text, parse_mode=ParseMode.MARKDOWN_V2, reply_markup=contact_request_kb())
+
+
+@user_router.message(OrderState.waiting_deadline)
+async def process_deadline_invalid(message: Message):
+    await message.answer(
+        "\u26a0\ufe0f *Iltimos, matn yuboring\\!*",
+        parse_mode=ParseMode.MARKDOWN_V2,
+    )
 
 
 @user_router.message(OrderState.waiting_phone, F.text == "\u274c Bekor qilish")
@@ -254,10 +254,10 @@ async def confirm_order(callback: CallbackQuery, state: FSMContext):
                 admin_id,
                 admin_text,
                 parse_mode=ParseMode.MARKDOWN_V2,
-                reply_markup=admin_order_actions_kb(order_id),
+                reply_markup=admin_order_actions_kb(order_id, "new"),
             )
-        except Exception:
-            pass
+        except Exception as e:
+            logging.warning(f"Failed to send notification: {e}")
 
 
 @user_router.callback_query(F.data == "order_cancel")

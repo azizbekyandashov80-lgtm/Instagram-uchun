@@ -1,3 +1,5 @@
+import logging
+
 from aiogram import Router, F, Bot
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import Command
@@ -14,28 +16,10 @@ from database import (
     get_active_orders,
     mark_order_completed,
 )
-from config import ADMIN_IDS, STATUS_LABELS
+from config import ADMIN_IDS, STATUS_LABELS, PAYMENT_CARD, PAYMENT_INFO
+from utils import escape_md, SERVICE_NAMES
 
 admin_router = Router()
-
-
-def escape_md(text: str) -> str:
-    """Escape special characters for MarkdownV2."""
-    special_chars = r"_*[]()~`>#+-=|{}.!"
-    result = ""
-    for char in text:
-        if char in special_chars:
-            result += "\\" + char
-        else:
-            result += char
-    return result
-
-
-SERVICE_NAMES = {
-    "service_presentation": "\U0001f4ca Taqdimot yaratish",
-    "service_video": "\U0001f3ac Video montaj",
-    "service_deadline": "\U0001f4dd Dedlayn/Topshiriq",
-}
 
 
 @admin_router.message(Command("admin"))
@@ -88,7 +72,7 @@ async def show_pending_orders(message: Message):
         await message.answer(
             text,
             parse_mode=ParseMode.MARKDOWN_V2,
-            reply_markup=admin_order_actions_kb(oid),
+            reply_markup=admin_order_actions_kb(oid, order["status"]),
         )
 
 
@@ -121,7 +105,7 @@ async def show_active_orders(message: Message):
         await message.answer(
             text,
             parse_mode=ParseMode.MARKDOWN_V2,
-            reply_markup=admin_order_actions_kb(oid),
+            reply_markup=admin_order_actions_kb(oid, order["status"]),
         )
 
 
@@ -197,8 +181,8 @@ async def admin_set_price_process(message: Message, state: FSMContext, bot: Bot)
             f"\n"
             f"\U0001f4b3 *To'lov usullari:*\n"
             f"\n"
-            f"  \U0001f4b3 Karta: 8600 0000 0000 0000\n"
-            f"  \U0001f4b1 Click/Payme orqali\n"
+            f"  \U0001f4b3 Karta: {escape_md(PAYMENT_CARD)}\n"
+            f"  \U0001f4b1 {escape_md(PAYMENT_INFO)}\n"
             f"\n"
             f"\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
             f"\n"
@@ -209,8 +193,8 @@ async def admin_set_price_process(message: Message, state: FSMContext, bot: Bot)
             await bot.send_message(
                 order["user_id"], client_text, parse_mode=ParseMode.MARKDOWN_V2
             )
-        except Exception:
-            pass
+        except Exception as e:
+            logging.warning(f"Failed to send notification: {e}")
 
 
 # --- Admin: Reject Order ---
@@ -245,8 +229,8 @@ async def admin_reject_order(callback: CallbackQuery, bot: Bot):
             await bot.send_message(
                 order["user_id"], client_text, parse_mode=ParseMode.MARKDOWN_V2
             )
-        except Exception:
-            pass
+        except Exception as e:
+            logging.warning(f"Failed to send notification: {e}")
 
 
 # --- Admin: Confirm Payment ---
@@ -283,8 +267,8 @@ async def admin_confirm_payment(callback: CallbackQuery, bot: Bot):
             await bot.send_message(
                 order["user_id"], client_text, parse_mode=ParseMode.MARKDOWN_V2
             )
-        except Exception:
-            pass
+        except Exception as e:
+            logging.warning(f"Failed to send notification: {e}")
 
 
 # --- Admin: Deliver File ---
@@ -365,8 +349,8 @@ async def admin_deliver_file(message: Message, state: FSMContext, bot: Bot):
         await bot.send_message(
             client_id, thanks_text, parse_mode=ParseMode.MARKDOWN_V2
         )
-    except Exception:
-        pass
+    except Exception as e:
+        logging.warning(f"Failed to send notification: {e}")
 
     await message.answer(
         f"\u2705 *Buyurtma \\#{escape_md(str(order_id))} \\- fayl yuborildi\\!*\n\nBuyurtma yakunlandi\\.",
